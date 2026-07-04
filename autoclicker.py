@@ -1,4 +1,4 @@
-# Run with: python3 main.py
+# Run with: python3 autoclicker.py
 
 import pyautogui
 import time
@@ -8,18 +8,36 @@ from datetime import datetime
 clicking = False
 running = True
 right_click = False  # start with left-click mode
+max_speed = False
 
-# --- CPS setup ---
+# --- Speed setup ---
 while True:
-    try:
-        cps = float(input("Enter clicks per second (CPS): "))
-        if cps <= 0:
-            raise ValueError
-        break
-    except ValueError:
-        print("Please enter a positive number for CPS.")
+    print("\nSelect speed mode:")
+    print("1. Custom CPS")
+    print("2. Maximum speed (best effort)")
 
-delay = 1 / cps
+    choice = input("Choice (1/2): ").strip()
+
+    if choice == "1":
+        while True:
+            try:
+                cps = float(input("Enter clicks per second (CPS): "))
+                if cps <= 0:
+                    raise ValueError
+                delay = 1 / cps
+                break
+            except ValueError:
+                print("Please enter a positive number for CPS.")
+        break
+
+    elif choice == "2":
+        max_speed = True
+        cps = "Maximum"
+        delay = 0
+        break
+
+    else:
+        print("Please enter 1 or 2.")
 
 def log(message):
     """Prints a nicely formatted log message with timestamp."""
@@ -32,16 +50,22 @@ def on_press(key):
         if key.char == "s":  # toggle clicking
             clicking = not clicking
             if clicking:
-                log(f"Clicking started ({'Right' if right_click else 'Left'}) at {cps} CPS")
+                log(
+                    f"Clicking started ({'Right' if right_click else 'Left'}) "
+                    f"at {'maximum speed' if max_speed else f'{cps} CPS'}"
+                )
             else:
                 log("Autoclicker paused")
+
         elif key.char == "r":  # toggle between left/right click
             right_click = not right_click
             log(f"Mode switched to: {'Right click' if right_click else 'Left click'}")
+
         elif key.char == "q":  # quit
             running = False
             log("Autoclicker stopped. Exiting program.")
             return False
+
     except AttributeError:
         pass
 
@@ -54,6 +78,10 @@ print("Controls: [s] start/stop  |  [r] toggle left/right  |  [q] quit")
 while running:
     if clicking:
         pyautogui.click(button="right" if right_click else "left")
-        time.sleep(delay)  # cap CPU use
+
+        # Only sleep if we're in custom CPS mode
+        if not max_speed:
+            time.sleep(delay)
     else:
-        time.sleep(0.05)  # idle efficiently
+        # Sleep while idle to avoid wasting CPU
+        time.sleep(0.05)
