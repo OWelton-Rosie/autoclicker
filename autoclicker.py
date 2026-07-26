@@ -1,4 +1,8 @@
-# Run with: python3 autoclicker.py
+# Run with: 
+
+# python3 -m venv venv
+# source venv/bin/activate 
+# python3 autoclicker.py
 
 import pyautogui
 import time
